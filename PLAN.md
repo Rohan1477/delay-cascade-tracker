@@ -54,8 +54,8 @@ I need it by step 3. If the link fails in your browser too, tell me. The site's 
 A step is done when its tests pass. I commit after each one and log non-obvious choices in `DECISIONS.md` as I go.
 
 **1. Project setup**
-- [ ] Create the folders, `.venv`, `requirements.txt`, `.gitignore` and `DECISIONS.md`
-- [ ] Put every threshold in `pipeline/config.py`
+- [x] Create the folders, `.venv`, `requirements.txt`, `.gitignore` and `DECISIONS.md`
+- [x] Put every threshold in `pipeline/config.py`
 - Done when: `pytest` runs.
 
 **2. Fix the schema and API responses**

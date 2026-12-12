@@ -1,0 +1,3 @@
+# Everything the deployed API needs. Kept small because it ships in the Lambda zip.
+fastapi==0.168.1
+mangum==0.22.0

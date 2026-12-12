@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.DS_Store
+
+# Raw BTS data and the database built from it (see README for how to rebuild)
+data/
+
+# Lambda build output
+deploy/build/
+*.zip
