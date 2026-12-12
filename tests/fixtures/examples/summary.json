@@ -1,0 +1,70 @@
+{
+  "meta": {
+    "carrier": "DL",
+    "month": "2026-09",
+    "dates": ["2026-09-03", "2026-09-04"],
+    "default_date": "2026-09-03",
+    "default_tail": "N202DL",
+    "delay_threshold_min": 15,
+    "max_ground_min": 240,
+    "min_ground_min": 20
+  },
+  "row_counts": {
+    "file_rows": 20,
+    "carrier_rows": 18,
+    "dropped_cancelled": 2,
+    "dropped_diverted": 1,
+    "dropped_no_tail": 1,
+    "dropped_missing_times": 0,
+    "kept": 14,
+    "clock_mismatches": 0,
+    "chains": 6,
+    "breaks_airport_mismatch": 1,
+    "breaks_long_ground": 1,
+    "turns": 8,
+    "turns_excluded_short_ground": 1,
+    "cascades": 2
+  },
+  "absorption_by_hub": [
+    {"airport": "ATL", "turns": 1, "mean_incoming_delay": 30.0, "mean_absorbed": 10.0, "median_ground_min": 65.0},
+    {"airport": "BOS", "turns": 1, "mean_incoming_delay": 50.0, "mean_absorbed": -10.0, "median_ground_min": 55.0},
+    {"airport": "DTW", "turns": 1, "mean_incoming_delay": 28.0, "mean_absorbed": -17.0, "median_ground_min": 55.0},
+    {"airport": "LGA", "turns": 1, "mean_incoming_delay": 18.0, "mean_absorbed": 15.0, "median_ground_min": 60.0},
+    {"airport": "MSP", "turns": 1, "mean_incoming_delay": 20.0, "mean_absorbed": -10.0, "median_ground_min": 60.0},
+    {"airport": "Other", "turns": 1, "mean_incoming_delay": 40.0, "mean_absorbed": 5.0, "median_ground_min": 50.0}
+  ],
+  "cascade_starts_by_hour": [
+    {"hour": 7, "departures": 2, "cascades": 1},
+    {"hour": 8, "departures": 2, "cascades": 1},
+    {"hour": 9, "departures": 1, "cascades": 0},
+    {"hour": 10, "departures": 1, "cascades": 0},
+    {"hour": 13, "departures": 2, "cascades": 0},
+    {"hour": 16, "departures": 1, "cascades": 0},
+    {"hour": 17, "departures": 2, "cascades": 0},
+    {"hour": 19, "departures": 1, "cascades": 0},
+    {"hour": 20, "departures": 1, "cascades": 0},
+    {"hour": 22, "departures": 1, "cascades": 0}
+  ],
+  "model": {
+    "train_turns": 100,
+    "test_turns": 30,
+    "train_dates": ["2026-09-01", "2026-09-23"],
+    "test_dates": ["2026-09-24", "2026-09-30"],
+    "min_incoming_delay_min": 15,
+    "test_mae_min": {"model": 12.0, "average_delay": 20.0, "same_as_incoming": 15.0},
+    "test_r2": 0.5,
+    "headline": {
+      "absorbed_per_10_min_ground": 2.0,
+      "interval_low": 1.5,
+      "interval_high": 2.5,
+      "interval_level": 0.95,
+      "ground_min_from": 20,
+      "ground_min_to": 240
+    },
+    "fit_by_ground_time": [
+      {"ground_min_from": 20, "ground_min_to": 60, "turns": 15, "mean_error_min": 0.5},
+      {"ground_min_from": 60, "ground_min_to": 240, "turns": 15, "mean_error_min": -0.5}
+    ],
+    "coefficients": {"intercept": 10.0, "incoming_arr_delay": 0.8, "sched_ground_min": -0.2}
+  }
+}

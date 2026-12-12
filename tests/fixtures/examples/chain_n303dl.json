@@ -1,0 +1,57 @@
+{
+  "tail": "N303DL",
+  "date": "2026-09-03",
+  "cascades": [],
+  "legs": [
+    {
+      "seq": 1,
+      "flight_number": "3001",
+      "origin": "ATL",
+      "dest": "MIA",
+      "scheduled_departure": "2026-09-03T07:00-04:00",
+      "actual_departure": "2026-09-03T07:00-04:00",
+      "scheduled_arrival": "2026-09-03T08:55-04:00",
+      "actual_arrival": "2026-09-03T09:11-04:00",
+      "dep_delay": 0,
+      "arr_delay": 16,
+      "causes": {"carrier": 0, "weather": 0, "nas": 16, "security": 0, "late_aircraft": 0},
+      "break_before": null,
+      "turn_before": null
+    },
+    {
+      "seq": 2,
+      "flight_number": "3002",
+      "origin": "MIA",
+      "dest": "ATL",
+      "scheduled_departure": "2026-09-03T09:05-04:00",
+      "actual_departure": "2026-09-03T09:50-04:00",
+      "scheduled_arrival": "2026-09-03T11:05-04:00",
+      "actual_arrival": "2026-09-03T11:45-04:00",
+      "dep_delay": 45,
+      "arr_delay": 40,
+      "causes": {"carrier": 24, "weather": 0, "nas": 0, "security": 0, "late_aircraft": 16},
+      "break_before": null,
+      "turn_before": {
+        "sched_ground_min": 10,
+        "incoming_arr_delay": 16,
+        "absorbed_min": -29,
+        "excluded_reason": "short_ground"
+      }
+    },
+    {
+      "seq": 3,
+      "flight_number": "3003",
+      "origin": "ATL",
+      "dest": "TPA",
+      "scheduled_departure": "2026-09-03T17:00-04:00",
+      "actual_departure": "2026-09-03T17:14-04:00",
+      "scheduled_arrival": "2026-09-03T18:30-04:00",
+      "actual_arrival": "2026-09-03T18:40-04:00",
+      "dep_delay": 14,
+      "arr_delay": 10,
+      "causes": null,
+      "break_before": "long_ground",
+      "turn_before": null
+    }
+  ]
+}

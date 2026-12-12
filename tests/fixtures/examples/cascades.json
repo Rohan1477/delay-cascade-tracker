@@ -1,0 +1,36 @@
+{
+  "date": "2026-09-03",
+  "total": 2,
+  "cascades": [
+    {
+      "rank": 1,
+      "tail": "N202DL",
+      "route": ["SEA", "MSP", "DTW", "BOS", "JFK"],
+      "root": {
+        "flight_number": "2001",
+        "origin": "SEA",
+        "dest": "MSP",
+        "scheduled_departure": "2026-09-03T07:00-07:00",
+        "dep_delay": 25,
+        "arr_delay": 20
+      },
+      "downstream_legs": 3,
+      "downstream_delay_min": 135
+    },
+    {
+      "rank": 2,
+      "tail": "N101DL",
+      "route": ["ATL", "MCO", "ATL", "LGA"],
+      "root": {
+        "flight_number": "1001",
+        "origin": "ATL",
+        "dest": "MCO",
+        "scheduled_departure": "2026-09-03T08:00-04:00",
+        "dep_delay": 0,
+        "arr_delay": 40
+      },
+      "downstream_legs": 2,
+      "downstream_delay_min": 55
+    }
+  ]
+}

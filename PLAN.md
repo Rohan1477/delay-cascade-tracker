@@ -59,8 +59,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: `pytest` runs.
 
 **2. Fix the schema and API responses**
-- [ ] Write `schema.sql` and an example JSON response for each endpoint
-- [ ] Build the fixture database that the API and page are developed against
+- [x] Write `schema.sql` and an example JSON response for each endpoint
+- [x] Build the fixture database that the API and page are developed against
 - Done when: a test loads the fixture database and its answers match hand-worked ones.
 
 *Steps 3–6 (pipeline), 7 (API) and 8 (page) then run in parallel, one subagent each.*
