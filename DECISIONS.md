@@ -55,3 +55,26 @@ leaks information and makes the error look better than it is.
 Alternative: a small Lightsail server. The data is read-only and one month long, so it can ship with
 the code. HTTPS is included and there is no server to patch. The cost is a slower first request
 after idle time.
+
+## API
+
+**11. Each request opens its own read-only database connection.**
+Alternative: one shared connection. FastAPI runs these endpoints in several threads, and a SQLite
+connection refuses to be used from a thread that did not create it. Opening a local file is cheap.
+
+**12. The database is opened with `immutable=1`.**
+Alternative: read-only mode alone. This tells SQLite the file cannot change, so it needs no lock
+files, which suits Lambda's read-only disk. The cost is that the API should be restarted after the
+pipeline rebuilds the database.
+
+**13. Dates are checked by hand against `YYYY-MM-DD`.**
+Alternative: FastAPI's own `date` type, which also accepts looser forms. The same check gives a
+plain error sentence that the page can show as it is.
+
+**14. Cascades with equal delay are ordered by tail number, then by the earlier root leg.**
+Alternative: leave the order to the database. A fixed rule means the same date always gives the same
+list.
+
+**15. Any database error returns 503 and is logged.**
+Alternative: handle it only in `/health`. Every endpoint then fails the same way if the file is
+missing or damaged. The cost is that a mistake in our own SQL also shows as 503, so check the log.

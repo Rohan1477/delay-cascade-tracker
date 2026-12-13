@@ -89,8 +89,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: a test recovers a known slope from synthetic data, and the error is reported even if the model loses to a simple guess.
 
 **7. API**
-- [ ] Build `/health`, `/cascades`, `/chain` and `/summary`; include the available dates in `/summary` for the date picker
-- [ ] Return clear errors for a bad date, a date outside the month, or an unknown tail number
+- [x] Build `/health`, `/cascades`, `/chain` and `/summary`; include the available dates in `/summary` for the date picker
+- [x] Return clear errors for a bad date, a date outside the month, or an unknown tail number
 - Done when: endpoint tests pass against the fixture database.
 
 **8. Web page**
