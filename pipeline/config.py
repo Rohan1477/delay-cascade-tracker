@@ -6,8 +6,8 @@ DECISIONS.md explains why each value was chosen.
 from pathlib import Path
 
 # --- Data -------------------------------------------------------------------
-YEAR = 2026
-MONTH = 9
+YEAR = 2024
+MONTH = 4
 CARRIER = "DL"  # Delta mainline only; Delta Connection reports under other codes
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -20,6 +20,9 @@ BTS_FILENAME = (
     "On_Time_Reporting_Carrier_On_Time_Performance_1987_present_{year}_{month}.zip"
 )
 BTS_URL = "https://transtats.bts.gov/PREZIP/" + BTS_FILENAME
+# The same file as saved by the Internet Archive, for when BTS is down. The number is the
+# date and time of that copy, so it is only right for the month above.
+ARCHIVE_URL = "https://web.archive.org/web/20260729063408id_/" + BTS_URL
 
 # --- Cascades ---------------------------------------------------------------
 # A leg counts as late at this many minutes or more.

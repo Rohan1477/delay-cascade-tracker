@@ -6,13 +6,9 @@
 
 **What approval does:** I save this file as `PLAN.md`, commit it, and start step 1. Commits go on the current `master` branch. Nothing is pushed and no AWS resources are created.
 
-## What I need from you
+## Change since approval
 
-Download the September 2026 file in your browser and leave it zipped in `data/raw/`:
-
-`https://transtats.bts.gov/PREZIP/On_Time_Reporting_Carrier_On_Time_Performance_1987_present_2026_9.zip`
-
-I need it by step 3. If the link fails in your browser too, tell me. The site's download form is the fallback, but its column names may differ and would need a mapping.
+The plan first used September 2026. The BTS download site went down, so the project uses April 2024, the newest complete month found in the Internet Archive's copies of the original BTS files. The README will say this plainly.
 
 ## Decisions
 
@@ -20,7 +16,7 @@ I need it by step 3. If the link fails in your browser too, tell me. The site's 
 
 | Topic | Decision |
 |---|---|
-| Data | September 2026. Use a local zip if present, otherwise try the BTS URL. |
+| Data | April 2024. Use a local zip if present, otherwise try BTS, then the Internet Archive copy. |
 | Cascade | Late legs must be back to back. The cascade ends at the first leg that departs less than 15 min late. |
 | Root | The first leg that departs *or* arrives at least 15 min late. |
 | AWS | Lambda with a function URL, shipped as one zip with a read-only SQLite file. |
@@ -111,7 +107,7 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 
 **11. README**
 - [ ] Cover the plan, what was built, results, limitations, next steps, and that it was built with Claude Code
-- [ ] Include every limitation in the spec, plus domestic-only coverage, a single month of data, and that a run of late legs does not prove one caused the next
+- [ ] Include every limitation in the spec, plus domestic-only coverage, a single month of data that is not recent, and that a run of late legs does not prove one caused the next
 - Done when: every number in it matches the database.
 
 **12. Independent review**

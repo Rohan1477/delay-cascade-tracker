@@ -4,9 +4,13 @@ Each entry gives the choice, the main alternative, and why. Values live in `pipe
 
 ## Data
 
-**1. September 2026, from a local zip if there is one.**
-Alternative: download only. BTS resets command-line connections from the development machine, so
-the pipeline looks in `data/raw/` first and tries the URL second.
+**1. April 2024, not the latest month.**
+Alternative: September 2026, the latest month released when this was built. The BTS download site was
+down for everyone at the time (December 2026), with no date for its return. April 2024 was the newest
+complete month of the original BTS files found in the Internet Archive. The spec asks for a recent
+month, so this is a compromise, and the README says so. To use another month, change `YEAR` and
+`MONTH` in `pipeline/config.py`. The file used has SHA-256
+`d8b1e88626a7375d351962917fe5ec132660c1636dc8b91f778627c769e0e15a`.
 
 **2. The operating day is the file's `FlightDate`.**
 Alternative: a UTC day, or a cutoff such as 3 a.m. `FlightDate` is what BTS and travellers use, and
