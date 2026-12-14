@@ -58,12 +58,13 @@
       "interval_low": 1.5,
       "interval_high": 2.5,
       "interval_level": 0.95,
-      "ground_min_from": 20,
-      "ground_min_to": 240
+      "ground_min_from": 40,
+      "ground_min_to": 90,
+      "share_of_late_turns": 0.8
     },
     "fit_by_ground_time": [
-      {"ground_min_from": 20, "ground_min_to": 60, "turns": 15, "mean_error_min": 0.5},
-      {"ground_min_from": 60, "ground_min_to": 240, "turns": 15, "mean_error_min": -0.5}
+      {"ground_min_from": 40, "ground_min_to": 60, "turns": 15, "mean_error_min": 0.5},
+      {"ground_min_from": 60, "ground_min_to": 90, "turns": 15, "mean_error_min": -0.5}
     ],
     "coefficients": {"intercept": 10.0, "incoming_arr_delay": 0.8, "sched_ground_min": -0.2}
   }

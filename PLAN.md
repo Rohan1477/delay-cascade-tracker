@@ -10,6 +10,8 @@
 
 The plan first used September 2026. The BTS download site went down, so the project uses April 2024, the newest complete month found in the Internet Archive's copies of the original BTS files. The README will say this plainly.
 
+The model was also narrowed to 40 to 90 minutes of ground time, because step 6 showed a straight line does not fit longer stops. See decision 20 in `DECISIONS.md`.
+
 ## Decisions
 
 **You chose**
@@ -62,26 +64,26 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 *Steps 3–6 (pipeline), 7 (API) and 8 (page) then run in parallel, one subagent each.*
 
 **3. Load and clean**
-- [ ] Use the local zip or try the URL; if blocked, print what to download and where to put it
-- [ ] Keep `DL` rows and the fields needed; drop cancelled, diverted and no-tail rows, counting each
+- [x] Use the local zip or try the URL; if blocked, print what to download and where to put it
+- [x] Keep `DL` rows and the fields needed; drop cancelled, diverted and no-tail rows, counting each
 - Done when: tests cover each drop reason, and the real file's counts add up to its total.
 
 **4. Convert times to UTC**
-- [ ] Generate the airport timezone table; stop with an error if an airport is missing
-- [ ] Handle arrivals after midnight, `2400`, and westbound flights that land "before" they left
+- [x] Generate the airport timezone table; stop with an error if an airport is missing
+- [x] Handle arrivals after midnight, `2400`, and westbound flights that land "before" they left
 - Done when: those cases pass, and computed times match the file's actual times, with any mismatches counted.
 
 **5. Chains, carry-over and cascades**
-- [ ] Order legs by actual UTC departure; break on an airport mismatch or ground time over the limit
-- [ ] Record incoming delay, scheduled ground time, next delay and minutes absorbed
-- [ ] Detect cascades using the rules above
+- [x] Order legs by actual UTC departure; break on an airport mismatch or ground time over the limit
+- [x] Record incoming delay, scheduled ground time, next delay and minutes absorbed
+- [x] Detect cascades using the rules above
 - Done when: tests cover a clean chain, both kinds of break, delays of exactly 15 and 14 min, a root that is late only on arrival, and a run with too few downstream legs.
 
 **6. Model**
-- [ ] Linear regression on incoming delay, scheduled ground time, airport and hour of day
-- [ ] Compare held-out error with two simple guesses: the average delay, and "next delay equals incoming delay"
-- [ ] Compute minutes absorbed per extra 10 min of ground time, with a range from resampling whole days
-- [ ] Check whether a straight line fits across ground times; if not, state the range where the headline holds
+- [x] Linear regression on incoming delay, scheduled ground time, airport and hour of day
+- [x] Compare held-out error with two simple guesses: the average delay, and "next delay equals incoming delay"
+- [x] Compute minutes absorbed per extra 10 min of ground time, with a range from resampling whole days
+- [x] Check whether a straight line fits across ground times; if not, state the range where the headline holds
 - Done when: a test recovers a known slope from synthetic data, and the error is reported even if the model loses to a simple guess.
 
 **7. API**

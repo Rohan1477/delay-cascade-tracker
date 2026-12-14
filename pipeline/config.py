@@ -41,9 +41,18 @@ MIN_GROUND_MIN = 20
 # --- Model ------------------------------------------------------------------
 # Fit only where the incoming flight arrived at least this late.
 MODEL_MIN_INCOMING_DELAY_MIN = DELAY_THRESHOLD_MIN
+# Fit only this range of scheduled ground time, which covers most late arrivals. On longer
+# stops the whole delay is often absorbed already, so extra time stops helping.
+MODEL_GROUND_RANGE_MIN = (40, 90)
+# Where to split ground time when checking whether a straight line fits.
+MODEL_GROUND_BINS_MIN = (40, 50, 60, 70, 80, 90)
+# Scheduled local departure hour, in four blocks: before 10:00, 10-13, 14-17, 18 onwards.
+HOUR_BLOCK_STARTS = (10, 14, 18)
+MIN_TRAINING_TURNS = 100
 # The last days of the month are held out as the test split.
 TEST_DAYS = 7
 BOOTSTRAP_SAMPLES = 500
+INTERVAL_LEVEL = 0.95
 RANDOM_SEED = 0
 
 # --- Reporting --------------------------------------------------------------

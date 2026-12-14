@@ -47,7 +47,7 @@ departures only would blame the next leg.
 
 **8. Fit only on pairs where the incoming flight arrived at least 15 minutes late.**
 Alternative: use every pair. An on-time arrival has no delay to absorb, so including those pairs
-would pull the ground-time effect toward zero.
+would pull the ground-time effect toward zero. Decision 20 narrows this further.
 
 **9. Hold out the last 7 days, not random rows.**
 Alternative: a random split. Flights on the same day share weather and congestion, so a random split
@@ -82,3 +82,44 @@ list.
 **15. Any database error returns 503 and is logged.**
 Alternative: handle it only in `/health`. Every endpoint then fails the same way if the file is
 missing or damaged. The cost is that a mistake in our own SQL also shows as 503, so check the log.
+
+## Pipeline details
+
+**16. Delays are added in UTC, not in local time.**
+Alternative: add them to the local clock time, which is an hour out on the day the clocks change. All
+82,569 computed times match the clock times in the file.
+
+**17. The airport time zone table is generated once and committed.**
+Alternative: use the `airportsdata` package on every run. A committed file keeps results the same and
+removes a dependency. `PBI` (West Palm Beach) is copied from its new code, `DJT`, because the 2024
+file uses the old one.
+
+**18. The download tries BTS first, then the Internet Archive's copy of the same file.**
+Alternative: BTS only. BTS was down while this was built, and a reader should still be able to run
+the pipeline.
+
+## What the real data changed
+
+**19. The 240-minute ground limit stays, but it is a cautious cutoff, not a natural gap.**
+Alternative: 300 or 360 minutes. Same-airport gaps thin out smoothly past 240 and only rise again
+beyond about 380, where hidden international trips probably sit. So some of the 373 gaps of 240 to
+300 minutes are probably real waits that get cut. The limit changes little: 1,335 cascades at 240,
+1,344 at 300, 1,351 at 360.
+
+**20. The model covers scheduled ground time of 40 to 90 minutes only.**
+Alternative: every turn, which gives 5.93 minutes per extra 10. That number mixes two situations. An
+aircraft 20 minutes late can absorb only about 20 minutes, so on long stops extra time stops helping
+and a straight line no longer fits. The 40 to 90 range holds 80% of late arrivals and gives 5.54
+(95% interval 4.70 to 6.56). The range was chosen using the training days only.
+
+**21. The weak comparison with a simple guess is reported, not hidden.**
+On the held-out week the model is off by 12.06 minutes on average. Guessing that the next delay equals
+the incoming delay is off by 12.33. The model is useful for describing the link with ground time, not
+for prediction, and the page and README say so.
+
+**22. Hour of day is four blocks, not a number.**
+Alternative: one number from 0 to 23, which would assume delay rises by the same amount every hour.
+
+**23. The interval comes from resampling whole days.**
+Alternative: resample single turns. Turns on the same day share weather and congestion, so treating
+them as independent would make the interval too narrow. With 23 training days it is still approximate.
