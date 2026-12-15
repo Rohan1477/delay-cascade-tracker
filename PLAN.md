@@ -103,8 +103,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: all three match and the full test suite passes.
 
 **10. AWS instructions (nothing is created)**
-- [ ] Write the script that builds the Lambda zip with Linux packages
-- [ ] Write the steps, including a concurrency limit, a budget alert, teardown, and expected cost from current AWS pricing
+- [x] Write the script that builds the Lambda zip with Linux packages
+- [x] Write the steps, including a concurrency limit, a budget alert, teardown, and expected cost from current AWS pricing
 - Done when: the zip answers all four endpoints in AWS's Lambda image, run locally in Docker.
 
 **11. README**
