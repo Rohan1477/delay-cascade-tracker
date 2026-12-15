@@ -90,9 +90,10 @@ def test_model_may_be_null(client, editable_db):
     assert response.json() == {**example("summary.json"), "model": None}
 
 
-def test_home_page_does_not_crash(client):
-    # 404 until web/index.html exists, 200 after.
-    assert client.get("/").status_code in (200, 404)
+def test_home_page_is_served(client):
+    response = client.get("/")
+    assert response.status_code == 200
+    assert "Delay Cascade Tracker" in response.text
 
 
 # --- Errors -----------------------------------------------------------------

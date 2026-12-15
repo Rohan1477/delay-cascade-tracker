@@ -13,6 +13,7 @@ GOOD = {
     "Cancelled": "0.00", "Diverted": "0.00",
     "CarrierDelay": "20.00", "WeatherDelay": "0.00", "NASDelay": "0.00",
     "SecurityDelay": "0.00", "LateAircraftDelay": "0.00",
+    "CRSElapsedTime": "85.00", "ActualElapsedTime": "107.00",
 }
 
 
@@ -33,6 +34,7 @@ def test_a_good_row_becomes_a_flight(tmp_path):
     assert flight["crs_dep_time"] == "0005"  # still text, zeros kept
     assert (flight["dep_delay"], flight["arr_delay"]) == (-2, 20)
     assert flight["carrier_delay"] == 20
+    assert (flight["crs_elapsed_min"], flight["elapsed_min"]) == (85, 107)
 
 
 def test_blank_delay_causes_become_none(tmp_path):

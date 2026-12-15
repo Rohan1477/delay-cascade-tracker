@@ -5,7 +5,9 @@
 
 const byId = (id) => document.getElementById(id);
 
-const selected = { date: "", tail: "" }; // what the page is showing; also kept in the URL
+// What the page is showing. The date and tail are also kept in the URL. `root` is the departure time
+// of the chosen cascade's first leg, because one aircraft can have two cascades in a day.
+const selected = { date: "", tail: "", root: "" };
 let meta; // summary.meta: the available dates and the thresholds the pipeline used
 const CLEARLY_BETTER = 0.1; // the model must cut a simple guess's error by 10% to be called better
 const FEW_DEPARTURES = 500; // an hour with fewer gets a grey bar: a few cascades swing its share
@@ -56,6 +58,7 @@ async function showDate(date, tail = "") {
 
   const day = await load("cascades", "cascades?" + new URLSearchParams({ date }), renderCascades);
   if (!day) return;
+  markSelected();
   if (tail) {
     scrollListToSelected();
   } else if (day.cascades.length > 0) {
@@ -65,8 +68,9 @@ async function showDate(date, tail = "") {
   }
 }
 
-function showTail(tail) {
+function showTail(tail, root = "") {
   selected.tail = tail;
+  selected.root = root;
   updateUrl();
   markSelected();
   byId("chain-heading").textContent = `${tail} on ${formatDate(selected.date)}`;
@@ -166,9 +170,9 @@ function cascadeButton(cascade) {
     el("span", "note", `Started at ${root.origin}, ${start}`));
   button.type = "button";
   button.dataset.tail = tail;
-  button.setAttribute("aria-current", tail === selected.tail);
+  button.dataset.root = root.scheduled_departure;
   button.addEventListener("click", () => {
-    showTail(tail);
+    showTail(tail, root.scheduled_departure);
     // On a phone the timeline is below the list, so bring it into view.
     const heading = byId("chain-heading");
     const top = heading.getBoundingClientRect().top;
@@ -177,10 +181,12 @@ function cascadeButton(cascade) {
   return button;
 }
 
+// Marks the chosen cascade, or the aircraft's first one if only a tail number is known.
 function markSelected() {
-  for (const button of document.querySelectorAll(".cascade")) {
-    button.setAttribute("aria-current", button.dataset.tail === selected.tail);
-  }
+  const buttons = [...document.querySelectorAll(".cascade")];
+  const sameTail = buttons.filter((button) => button.dataset.tail === selected.tail);
+  const chosen = sameTail.find((button) => button.dataset.root === selected.root) || sameTail[0];
+  for (const button of buttons) button.setAttribute("aria-current", button === chosen);
 }
 
 // On a phone the list scrolls in its own box, so a selected row far down would start out hidden.
@@ -344,7 +350,12 @@ function groundTime(previous, leg) {
 function breakReason(previous, leg) {
   if (leg.break_before === "airport_mismatch") {
     return `The aircraft landed at ${previous.dest}, but its next flight here left from ` +
-      `${leg.origin}. At least one leg is missing from the data, so delay is not traced across this gap.`;
+      `${leg.origin}. A flight in between is not shown, perhaps because it was diverted or is not in ` +
+      "the data, so delay is not traced across this gap.";
+  }
+  if (leg.break_before === "other_date") {
+    return "In between, the aircraft flew at least one flight that is listed under another date, " +
+      "because one of them ran so late. Delay is not traced across this gap.";
   }
   const ground = minutesBetween(previous.scheduled_arrival, leg.scheduled_departure);
   return `The schedule shows ${ground} min on the ground at ${leg.origin}, over the limit of ` +
@@ -443,40 +454,49 @@ function modelResults(model) {
       "The interval includes zero, so this data does not show a clear link either way."),
     el("p", "",
       `This covers stops with ${headline.ground_min_from} to ${headline.ground_min_to} min of ` +
-      `scheduled ground time, which is ${formatNumber(100 * headline.share_of_late_turns)}% of the ` +
-      `stops where an aircraft arrived at least ${model.min_incoming_delay_min} min late. ` +
+      `scheduled ground time. That is ${formatNumber(100 * headline.share_of_late_turns)}% of the stops ` +
+      `compared, where an aircraft arrived at least ${model.min_incoming_delay_min} min late and flew on. ` +
       "It is an association. It does not show that adding ground time would cause less delay."),
+    el("p", "", `It is also an average over an uneven link: ${headline.by_part.map(partText).join(", and ")}.`),
     el("h3", "", "How far off are the model’s predictions?"),
-    el("p", "", modelVerdict(errors)),
+    el("p", "", modelVerdict(model)),
     valueTable(
       `Average error on ${formatNumber(model.test_turns)} stops from ${testPeriod.join(" to ")}, ` +
         "days the model was not fitted on",
       ["Way to predict the next departure delay", "Average error"],
       [
         { cells: ["This model"], value: errors.model },
-        { cells: ["Simple guess: same as the incoming delay"], value: errors.same_as_incoming },
-        { cells: ["Simple guess: always the average delay"], value: errors.average_delay },
+        ...simpleGuesses(model).map((guess) => ({ cells: [`Simple guess: ${guess.name}`], value: guess.error })),
       ],
       (value) => `${formatNumber(value, 1)} min`),
   ];
 }
 
-// Compares the model with the better of the two simple guesses. The errors are rounded first, as
-// they are in the table, so the sentence always agrees with the numbers beside it.
-function modelVerdict(errors) {
-  const round = (value) => Number(value.toFixed(1));
-  const model = round(errors.model);
-  const incoming = round(errors.same_as_incoming);
-  const average = round(errors.average_delay);
-  const best = Math.min(incoming, average);
-  const guess = incoming <= average
-    ? "assuming the next delay equals the incoming one"
-    : "always guessing the average delay";
+function partText(part) {
+  return `${formatNumber(part.absorbed_per_10_min_ground, 1)} min per extra 10 for stops of ` +
+    `${part.ground_min_from} to ${part.ground_min_to} min`;
+}
 
-  if (model <= best * (1 - CLEARLY_BETTER)) return `The model is better than ${guess}.`;
-  const comparison = model < best ? "only slightly better than" : model > best ? "worse than" : "no better than";
-  return `The model is ${comparison} ${guess}. It describes how delay and ground time go ` +
-    "together, but it is not a good way to predict a delay.";
+function simpleGuesses({ test_mae_min: errors, typical_absorbed_min: typical }) {
+  return [
+    { name: `the incoming delay minus ${formatNumber(typical)} min, the typical amount absorbed`, error: errors.typical_change },
+    { name: "the same as the incoming delay", error: errors.same_as_incoming },
+    { name: "always the average delay", error: errors.average_delay },
+  ];
+}
+
+// Compares the model with the best simple guess. The errors are rounded first, as they are in the
+// table, so the sentence always agrees with the numbers beside it.
+function modelVerdict(model) {
+  const round = (value) => Number(value.toFixed(1));
+  const error = round(model.test_mae_min.model);
+  const best = simpleGuesses(model).reduce((a, b) => (b.error < a.error ? b : a));
+  const bestError = round(best.error);
+
+  if (error <= bestError * (1 - CLEARLY_BETTER)) return "The model is better than every simple guess below.";
+  const comparison = error < bestError ? "only slightly better than" : error > bestError ? "worse than" : "no better than";
+  return `The model is ${comparison} a simple guess: ${best.name}. It describes how delay and ground ` +
+    "time go together, but it is not a good way to predict a delay.";
 }
 
 function airportResults(airports) {
@@ -485,15 +505,16 @@ function airportResults(airports) {
     (a.airport === "Other") - (b.airport === "Other") || b.mean_absorbed - a.mean_absorbed);
   return [
     el("h3", "", "Where do late aircraft make up time?"),
+    el("p", "", "A few very long delays can move an average a lot, so compare it with the typical stop."),
     valueTable(
       `Stops where the aircraft arrived at least ${meta.delay_threshold_min} min late, without possible swaps`,
-      ["Airport", "Stops", "Arrival delay, average min", "Ground time, median min", "Average change in delay"],
+      ["Airport", "Stops", "Ground time, median min", "Typical change (median)", "Average change"],
       sorted.map((row) => ({
         cells: [
           row.airport,
           formatNumber(row.turns),
-          formatNumber(row.mean_incoming_delay, 1),
           formatNumber(row.median_ground_min),
+          el("span", "change", ...changeLabel(-row.median_absorbed, "", Number.isInteger(row.median_absorbed) ? 0 : 1)),
         ],
         value: -row.mean_absorbed,
         colour: row.mean_absorbed > 0 ? "shrank" : "grew",

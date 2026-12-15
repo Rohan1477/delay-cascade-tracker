@@ -52,6 +52,7 @@ def evaluate(rows: pd.DataFrame, dates: list[str]) -> dict | None:
     line = fit(train)
     actual = test["next_dep_delay"]
     predicted = line.predict(features(test))
+    typical_absorbed = (train["incoming_arr_delay"] - train["next_dep_delay"]).median()
     low, high = bootstrap_interval(train)
     return {
         "train_turns": len(train),
@@ -61,10 +62,13 @@ def evaluate(rows: pd.DataFrame, dates: list[str]) -> dict | None:
         "min_incoming_delay_min": config.MODEL_MIN_INCOMING_DELAY_MIN,
         "test_mae_min": {
             "model": mean_error(actual, predicted),
+            "typical_change": mean_error(actual, test["incoming_arr_delay"] - typical_absorbed),
+            "same_as_incoming": mean_error(actual, test["incoming_arr_delay"]),
             "average_delay": mean_error(
                 actual, np.full(len(test), train["next_dep_delay"].mean())),
-            "same_as_incoming": mean_error(actual, test["incoming_arr_delay"]),
         },
+        "typical_absorbed_min": round(float(typical_absorbed), 1),
+        "test_mean_error_min": round(float((actual - predicted).mean()), 2),
         "test_r2": round(r2_score(actual, predicted), 3),
         "headline": {
             "absorbed_per_10_min_ground": round(absorbed_per_10_min(line), 2),
@@ -74,6 +78,7 @@ def evaluate(rows: pd.DataFrame, dates: list[str]) -> dict | None:
             "ground_min_from": config.MODEL_GROUND_RANGE_MIN[0],
             "ground_min_to": config.MODEL_GROUND_RANGE_MIN[1],
             "share_of_late_turns": round(share_of_late_turns, 3),
+            "by_part": [slope_between(train, low, high) for low, high in config.MODEL_PARTS_MIN],
         },
         "fit_by_ground_time": fit_by_ground_time(test["sched_ground_min"], actual - predicted),
         "coefficients": {
@@ -116,25 +121,35 @@ def absorbed_per_10_min(line: LinearRegression) -> float:
     return -10 * coefficient(line, "sched_ground_min")
 
 
+def slope_between(train: pd.DataFrame, low: int, high: int) -> dict:
+    """The same result fitted on part of the range, to show whether one slope suits all of it."""
+    part = train[train["sched_ground_min"].between(low, high)]
+    return {"ground_min_from": low, "ground_min_to": high,
+            "absorbed_per_10_min_ground": round(absorbed_per_10_min(fit(part)), 1)}
+
+
 def mean_error(actual, predicted) -> float:
     return round(float(mean_absolute_error(actual, predicted)), 2)
 
 
 def bootstrap_interval(train: pd.DataFrame) -> tuple[float, float]:
-    """Refit on random sets of whole training days and take the middle 95% of the answers.
+    """Refit on random samples of the training data and take the middle 95% of the answers.
 
-    Whole days, because flights on the same day share weather and congestion. Resampling single
-    turns would treat them as independent and make the interval too narrow.
+    Done two ways, and the wider limits are kept. Drawing whole days allows for weather and
+    congestion shared by a day's stops. Drawing single stops allows for a few extreme delays,
+    which 23 days are too few to show reliably.
     """
     rng = np.random.default_rng(config.RANDOM_SEED)
     days = [day for _, day in train.groupby("flight_date")]
-    answers = []
+    by_day, by_stop = [], []
     for _ in range(config.BOOTSTRAP_SAMPLES):
         picked = rng.integers(len(days), size=len(days))
-        answers.append(absorbed_per_10_min(fit(pd.concat([days[i] for i in picked]))))
+        by_day.append(absorbed_per_10_min(fit(pd.concat([days[i] for i in picked]))))
+        picked = rng.integers(len(train), size=len(train))
+        by_stop.append(absorbed_per_10_min(fit(train.iloc[picked])))
     tail = (1 - config.INTERVAL_LEVEL) / 2
-    low, high = np.quantile(answers, [tail, 1 - tail])
-    return float(low), float(high)
+    limits = [np.quantile(answers, [tail, 1 - tail]) for answers in (by_day, by_stop)]
+    return float(min(low for low, _ in limits)), float(max(high for _, high in limits))
 
 
 def fit_by_ground_time(ground: pd.Series, errors: pd.Series) -> list[dict]:

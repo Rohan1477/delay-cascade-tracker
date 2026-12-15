@@ -91,3 +91,15 @@ def test_each_aircraft_and_day_starts_again():
     assert [f["chain_id"] for f in flights] == [1, 2, 3]
     assert {f["break_before"] for f in flights} == {None}
     assert turns == []
+
+
+def test_flights_filed_under_the_next_date_break_the_chain():
+    # N915AT in April 2024: the last leg of one day left after two flights of the next day.
+    flights, turns = build_chains([
+        leg("CVG", "ATL", 600, 700),
+        leg("ATL", "ATW", 790, 900, dep_delay=900, arr_delay=900),
+        leg("ATL", "BHM", 1400, 1450, day="2026-09-04"),
+        leg("BHM", "ATL", 1500, 1560, day="2026-09-04"),
+    ])
+    assert [f["break_before"] for f in flights] == [None, "other_date", None, None]
+    assert [(t["prev_flight_id"], t["next_flight_id"]) for t in turns] == [(3, 4)]

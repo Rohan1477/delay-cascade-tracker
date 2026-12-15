@@ -44,6 +44,8 @@ MODEL_MIN_INCOMING_DELAY_MIN = DELAY_THRESHOLD_MIN
 # Fit only this range of scheduled ground time, which covers most late arrivals. On longer
 # stops the whole delay is often absorbed already, so extra time stops helping.
 MODEL_GROUND_RANGE_MIN = (40, 90)
+# The link with ground time is also given separately for these parts of the range.
+MODEL_PARTS_MIN = ((40, 70), (70, 90))
 # Where to split ground time when checking whether a straight line fits.
 MODEL_GROUND_BINS_MIN = (40, 50, 60, 70, 80, 90)
 # Scheduled local departure hour, in four blocks: before 10:00, 10-13, 14-17, 18 onwards.

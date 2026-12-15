@@ -41,6 +41,7 @@ def chain_counts(flights: list[dict], turns: list[dict], cascades: list[dict]) -
         "chains": len({f["chain_id"] for f in flights}),
         "breaks_airport_mismatch": breaks["airport_mismatch"],
         "breaks_long_ground": breaks["long_ground"],
+        "breaks_other_date": breaks["other_date"],
         "turns": len(turns),
         "turns_excluded_short_ground": sum(t["excluded_reason"] is not None for t in turns),
         "cascades": len(cascades),
@@ -60,6 +61,8 @@ def absorption_by_hub(turns: list[dict]) -> list[dict]:
                 "turns": len(here),
                 "mean_incoming_delay": round(mean(t["incoming_arr_delay"] for t in here), 1),
                 "mean_absorbed": round(mean(t["absorbed_min"] for t in here), 1),
+                # A few very long delays can move the mean a lot, so give the typical stop too.
+                "median_absorbed": round(median(t["absorbed_min"] for t in here), 1),
                 "median_ground_min": round(median(t["sched_ground_min"] for t in here), 1),
             })
     return result

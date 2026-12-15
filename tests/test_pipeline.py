@@ -20,13 +20,18 @@ COLUMNS = [
     "Year", "FlightDate", "Reporting_Airline", "Tail_Number", "Flight_Number_Reporting_Airline",
     "Origin", "OriginCityName", "Dest", "CRSDepTime", "DepTime", "DepDelay", "CRSArrTime",
     "ArrTime", "ArrDelay", "Cancelled", "Diverted", "CarrierDelay", "WeatherDelay", "NASDelay",
-    "SecurityDelay", "LateAircraftDelay",
+    "SecurityDelay", "LateAircraftDelay", "CRSElapsedTime", "ActualElapsedTime",
 ]
-CAUSES = COLUMNS[-5:]
+CAUSES = COLUMNS[-7:-2]
 
 
 def clock(scheduled, delay=0):
     return (datetime.fromisoformat(scheduled) + timedelta(minutes=delay)).strftime("%H%M")
+
+
+def minutes_between(start, end):
+    gap = datetime.fromisoformat(end) - datetime.fromisoformat(start)
+    return round(gap.total_seconds() / 60)
 
 
 def bts_row(flight):
@@ -40,6 +45,8 @@ def bts_row(flight):
         "DepDelay": f"{dep_delay}.00", "CRSArrTime": clock(crs_arr),
         "ArrTime": clock(crs_arr, arr_delay), "ArrDelay": f"{arr_delay}.00",
         "Cancelled": "0.00", "Diverted": "0.00",
+        "CRSElapsedTime": f"{minutes_between(crs_dep, crs_arr)}.00",
+        "ActualElapsedTime": f"{minutes_between(crs_dep, crs_arr) + arr_delay - dep_delay}.00",
     }
     for name, minutes in zip(CAUSES, causes or [""] * 5):
         row[name] = f"{minutes}.00" if causes else ""

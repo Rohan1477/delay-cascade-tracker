@@ -8,13 +8,14 @@ ZONES = load_timezones()
 
 
 def convert(day, origin, dep, dest, arr, dep_delay=0, arr_delay=0, dep_time=None, arr_time=None):
-    """Convert one flight. Returns it with its times as text, and the number of mismatches."""
+    """Convert one flight. Returns it with its times as text, and the number of clock mismatches."""
     flight = {
         "flight_date": day, "origin": origin, "dest": dest,
         "crs_dep_time": dep, "dep_time": dep_time or dep, "dep_delay": dep_delay,
         "crs_arr_time": arr, "arr_time": arr_time or arr, "arr_delay": arr_delay,
+        "crs_elapsed_min": None, "elapsed_min": None,
     }
-    mismatches = add_times([flight], ZONES)
+    mismatches = add_times([flight], ZONES)["clock_mismatches"]
     text = {name: value.isoformat(timespec="minutes") for name, value in flight.items()
             if name.endswith(("_utc", "_local"))}
     return text, mismatches
@@ -87,3 +88,15 @@ def test_unknown_airport_is_named():
 def test_table_has_every_hub_and_both_codes_for_west_palm_beach():
     assert set(config.HUBS) <= ZONES.keys()
     assert ZONES["PBI"] == ZONES["DJT"]
+
+
+def test_a_wrong_time_zone_is_caught_by_elapsed_time_only():
+    flight = {
+        "flight_date": "2026-09-03", "origin": "ATL", "dest": "CVG",
+        "crs_dep_time": "0800", "dep_time": "0810", "dep_delay": 10,
+        "crs_arr_time": "0925", "arr_time": "0930", "arr_delay": 5,
+        "crs_elapsed_min": 85, "elapsed_min": 80,
+    }
+    assert add_times([dict(flight)], ZONES) == {"clock_mismatches": 0, "elapsed_mismatches": 0}
+    wrong = {**ZONES, "CVG": ZONES["ORD"]}
+    assert add_times([dict(flight)], wrong) == {"clock_mismatches": 0, "elapsed_mismatches": 1}

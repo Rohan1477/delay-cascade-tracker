@@ -14,7 +14,7 @@ CREATE TABLE flights (
     dest                TEXT    NOT NULL,
     day_seq             INTEGER NOT NULL,  -- 1, 2, 3... by actual departure within tail and day
     chain_id            INTEGER NOT NULL,  -- unique across the database
-    break_before        TEXT CHECK (break_before IN ('airport_mismatch', 'long_ground')),
+    break_before        TEXT CHECK (break_before IN ('airport_mismatch', 'long_ground', 'other_date')),
                                            -- why a new chain starts here; NULL if it does not,
                                            -- or if this is the first leg of the day
     crs_dep_utc         TEXT    NOT NULL,

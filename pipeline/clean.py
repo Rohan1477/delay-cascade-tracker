@@ -25,10 +25,12 @@ FIELDS = {
     "NASDelay": "nas_delay",
     "SecurityDelay": "security_delay",
     "LateAircraftDelay": "late_aircraft_delay",
+    "CRSElapsedTime": "crs_elapsed_min",
+    "ActualElapsedTime": "elapsed_min",
 }
 NEEDED_COLUMNS = ["Reporting_Airline", "Cancelled", "Diverted", *FIELDS]
 TIME_COLUMNS = ["CRSDepTime", "DepTime", "DepDelay", "CRSArrTime", "ArrTime", "ArrDelay"]
-MINUTE_FIELDS = [name for name in FIELDS.values() if name.endswith("_delay")]
+MINUTE_FIELDS = [name for name in FIELDS.values() if name.endswith(("_delay", "_min"))]
 
 
 def load_flights(zip_path) -> tuple[list[dict], dict]:

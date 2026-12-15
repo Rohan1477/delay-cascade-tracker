@@ -192,3 +192,6 @@ th, td { padding: 0.3rem 0.75rem 0.3rem 0; border-bottom: 1px solid var(--grid);
   th, td { padding-right: 0.4rem; }
   .value { display: block; } /* the bar goes under the text */
 }
+
+/* Keeps "shrank 18 min" on one line in the airport table. */
+.change { white-space: nowrap; }

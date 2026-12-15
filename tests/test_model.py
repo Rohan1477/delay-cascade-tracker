@@ -52,6 +52,42 @@ def test_a_baseline_that_beats_the_model_is_still_reported():
     assert errors["model"] > 0
 
 
+def test_typical_change_guess_takes_off_the_usual_amount():
+    rows = made_up_turns()
+    rows["next_dep_delay"] = rows["incoming_arr_delay"] - 6
+    result = model.evaluate(rows, DATES)
+    assert result["typical_absorbed_min"] == 6
+    assert result["test_mae_min"]["typical_change"] == 0
+
+
+def test_interval_allows_for_days_that_differ():
+    # Ground time helps on some days and not on others, so 23 days leave a lot of doubt. Drawing
+    # single stops would hide that, because every sample would contain a mix of all the days.
+    rows = made_up_turns()
+    good_day = rows["flight_date"].str[-1].astype(int) % 2 == 0
+    rows["next_dep_delay"] -= good_day * 0.5 * (rows["sched_ground_min"] - 65)
+    headline = model.evaluate(rows, DATES)["headline"]
+    assert headline["interval_high"] - headline["interval_low"] > 1.5
+
+
+def test_interval_allows_for_a_few_extreme_delays():
+    # The same extreme stop every day: drawing whole days would always include it.
+    rows = made_up_turns()
+    first_of_day = ~rows["flight_date"].duplicated()
+    rows.loc[first_of_day, ["sched_ground_min", "next_dep_delay"]] = [90, 400]
+    headline = model.evaluate(rows, DATES)["headline"]
+    assert headline["interval_high"] - headline["interval_low"] > 4
+
+
+def test_slope_is_given_for_each_part_of_the_range():
+    # Ground time only helps from 70 minutes on.
+    rows = made_up_turns(noise=1)
+    rows["next_dep_delay"] = 50 - np.maximum(rows["sched_ground_min"] - 70, 0)
+    low, high = model.evaluate(rows, DATES)["headline"]["by_part"]
+    assert low["absorbed_per_10_min_ground"] == pytest.approx(0, abs=0.1)
+    assert high["absorbed_per_10_min_ground"] == pytest.approx(10, abs=0.1)
+
+
 def test_fit_by_ground_time_shows_a_curve():
     # Ground time helps up to 60 minutes and not after, so one straight line cannot fit.
     rows = made_up_turns()

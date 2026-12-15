@@ -33,7 +33,7 @@ def main(arguments=None) -> int:
 
 def run(zip_path: Path, db_path: Path) -> dict:
     flights, counts = load_flights(zip_path)
-    counts["clock_mismatches"] = add_times(flights, load_timezones())
+    counts.update(add_times(flights, load_timezones()))
     flights, turns = build_chains(flights)
     cascades = find_cascades(flights)
     summary = build_summary(counts, flights, turns, cascades)
@@ -89,7 +89,7 @@ def print_report(summary: dict) -> None:
         return
     headline = result["headline"]
     print(f"Between {headline['ground_min_from']} and {headline['ground_min_to']} min on the ground "
-          f"({headline['share_of_late_turns']:.0%} of late arrivals),")
+          f"({headline['share_of_late_turns']:.0%} of the late arrivals compared),")
     print(f"each extra 10 min of scheduled ground time goes with "
           f"{headline['absorbed_per_10_min_ground']} more min of delay absorbed "
           f"(95% interval {headline['interval_low']} to {headline['interval_high']}).")

@@ -67,10 +67,11 @@ def scheduled_arrival(day: date, hhmm: str, zone: ZoneInfo, departure: datetime)
 
 # --- Converting flights -------------------------------------------------------
 
-def add_times(flights: list[dict], zones: dict[str, ZoneInfo]) -> int:
-    """Add UTC and local times to every flight.
+def add_times(flights: list[dict], zones: dict[str, ZoneInfo]) -> dict:
+    """Add UTC and local times to every flight, and count those that disagree with the file.
 
-    Returns how many flights have an actual time that disagrees with the file's own clock time.
+    The clock check catches a wrong date or delay. It cannot catch a wrong time zone, because the
+    zone is used once in each direction and cancels out. The elapsed-time check can.
     """
     airports = {f["origin"] for f in flights} | {f["dest"] for f in flights}
     unknown = sorted(airports - zones.keys())
@@ -79,12 +80,12 @@ def add_times(flights: list[dict], zones: dict[str, ZoneInfo]) -> int:
             f"No time zone for airport {', '.join(unknown)}. "
             f"Add it to {config.AIRPORT_TIMEZONES_CSV}."
         )
-    mismatches = 0
+    counts = {"clock_mismatches": 0, "elapsed_mismatches": 0}
     for flight in flights:
         add_times_to_flight(flight, zones[flight["origin"]], zones[flight["dest"]])
-        if not clocks_match(flight):
-            mismatches += 1
-    return mismatches
+        counts["clock_mismatches"] += not clocks_match(flight)
+        counts["elapsed_mismatches"] += not elapsed_matches(flight)
+    return counts
 
 
 def add_times_to_flight(flight: dict, origin_zone: ZoneInfo, dest_zone: ZoneInfo) -> None:
@@ -109,6 +110,16 @@ def clocks_match(flight: dict) -> bool:
     """Do our actual times show the same clock time as the file's DepTime and ArrTime?"""
     return (same_clock(flight["dep_local"], flight["dep_time"])
             and same_clock(flight["arr_local"], flight["arr_time"]))
+
+
+def elapsed_matches(flight: dict) -> bool:
+    """Do our departure and arrival instants lie as far apart as the file says?"""
+    return (lasted(flight["crs_dep_utc"], flight["crs_arr_utc"], flight["crs_elapsed_min"])
+            and lasted(flight["dep_utc"], flight["arr_utc"], flight["elapsed_min"]))
+
+
+def lasted(start: datetime, end: datetime, minutes: int | None) -> bool:
+    return minutes is None or end - start == timedelta(minutes=minutes)
 
 
 def same_clock(local: datetime, hhmm: str) -> bool:

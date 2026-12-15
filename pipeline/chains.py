@@ -8,8 +8,12 @@ def build_chains(flights: list[dict]) -> tuple[list[dict], list[dict]]:
 
     A turn is two legs in a row in the same chain, with the aircraft on the ground in between.
     """
+    # Number each aircraft's flights in the order flown, whatever date they are filed under.
     flights = sorted(flights, key=lambda f: (
-        f["flight_date"], f["tail"], f["dep_utc"], f["crs_dep_utc"], f["flight_number"]))
+        f["tail"], f["dep_utc"], f["crs_dep_utc"], f["flight_number"]))
+    for number, flight in enumerate(flights):
+        flight["flown_order"] = number
+    flights.sort(key=lambda f: (f["flight_date"], f["tail"], f["flown_order"]))
     turns = []
     chain_id = 0
     previous = None
@@ -36,6 +40,8 @@ def same_aircraft_day(a: dict, b: dict) -> bool:
 
 
 def break_reason(previous: dict, flight: dict) -> str | None:
+    if flight["flown_order"] != previous["flown_order"] + 1:
+        return "other_date"  # a very late flight, with the next day's flights flown before it
     if previous["dest"] != flight["origin"]:
         return "airport_mismatch"
     if scheduled_ground_min(previous, flight) > config.MAX_GROUND_MIN:
