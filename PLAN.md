@@ -113,8 +113,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: every number in it matches the database.
 
 **12. Independent review**
-- [ ] Have a fresh subagent check the code and README for bugs and overclaims
-- [ ] Fix what it finds, rerun the tests, and tell you about anything left open
+- [x] Have a fresh subagent check the code and README for bugs and overclaims
+- [x] Fix what it finds, rerun the tests, and tell you about anything left open
 - Done when: tests pass and no confirmed finding is left unfixed or unreported.
 
 ## Final check

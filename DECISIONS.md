@@ -87,8 +87,8 @@ missing or damaged. The cost is that a mistake in our own SQL also shows as 503,
 ## Pipeline details
 
 **16. Delays are added in UTC, not in local time.**
-Alternative: add them to the local clock time, which is an hour out on the day the clocks change. All
-82,569 computed times match the clock times in the file.
+Alternative: add them to the local clock time, which is an hour out on the day the clocks change.
+Decision 31 covers how the results are checked.
 
 **17. The airport time zone table is generated once and committed.**
 Alternative: use the `airportsdata` package on every run. A committed file keeps results the same and
@@ -104,26 +104,32 @@ the pipeline.
 **19. The 240-minute ground limit stays, but it is a cautious cutoff, not a natural gap.**
 Alternative: 300 or 360 minutes. Same-airport gaps thin out smoothly past 240 and only rise again
 beyond about 380, where hidden international trips probably sit. So some of the 373 gaps of 240 to
-300 minutes are probably real waits that get cut. The limit changes little: 1,276 cascades at 240,
-1,286 at 300, 1,293 at 360.
+300 minutes are probably real waits that get cut. The limit changes little: 1,275 cascades at 240,
+1,285 at 300, 1,292 at 360.
 
 **20. The model covers scheduled ground time of 40 to 90 minutes only.**
 Alternative: every turn, which gives 5.93 minutes per extra 10. That number mixes two situations. An
-aircraft 20 minutes late can absorb only about 20 minutes, so on long stops extra time stops helping
-and a straight line no longer fits. The 40 to 90 range holds 80% of late arrivals and gives 5.54
-(95% interval 4.70 to 6.56). The range was chosen using the training days only.
+aircraft 20 minutes late can absorb only about 20 minutes, so on long stops extra time stops helping.
+The 40 to 90 range holds 80% of the late arrivals that can be compared (48% of all) and gives 5.54.
+A check on the test week first suggested that one line did not fit every stop. The range was then
+picked by looking at the training days.
+The line is still only a rough fit: 3.1 per extra 10 for stops of 40 to 70 minutes, and 8.7 for 70 to
+90. Other reasonable choices give 4.70 (40 to 80 minutes), 4.76 (50 to 90) and 6.66 (a separate term for
+every airport, where the model groups all non-hubs as "Other").
 
-**21. The weak comparison with a simple guess is reported, not hidden.**
-On the held-out week the model is off by 12.06 minutes on average. Guessing that the next delay equals
-the incoming delay is off by 12.33. The model is useful for describing the link with ground time, not
-for prediction, and the page and README say so.
+**21. The README and page say that a simple guess beats the model.**
+Alternative: compare only with weaker guesses. On the held-out week the model is off by 12.06 minutes
+on average. The incoming delay minus 6 minutes, the typical amount absorbed, is off by 10.64. The first
+version compared the model only with "the next delay equals the incoming delay" (12.33), which made it
+look better than it is. The model describes the link with ground time. It is not for prediction.
 
 **22. Hour of day is four blocks, not a number.**
 Alternative: one number from 0 to 23, which would assume delay rises by the same amount every hour.
 
-**23. The interval comes from resampling whole days.**
-Alternative: resample single turns. Turns on the same day share weather and congestion, so treating
-them as independent would make the interval too narrow. With 23 training days it is still approximate.
+**23. The interval is the wider of two ways of resampling.**
+Alternative: resample whole days only, which was the first version and gave 4.70 to 6.56. Whole days
+allow for weather shared by a day's stops. Single stops allow for a few extreme delays, which 23 days
+are too few to show reliably. Neither is clearly right, so the wider limits are reported: 4.12 to 6.89.
 
 ## Web page
 
@@ -152,3 +158,25 @@ Alternative: keep following the same tail number, which was the first rule used.
 cascade was then 1,415 minutes, of which 1,038 came from a flight due out 817 minutes before the
 aircraft was due in. That delay was not passed on by this aircraft. The change cut the count from 1,335
 to 1,276 and changed the top cascade on 13 of 30 days. The flight after a swap can start a new cascade.
+
+## Changes after the independent review
+
+**30. A chain breaks if the aircraft flew a flight filed under another date in between.**
+Alternative: look at one date at a time, which was the first version. On 2 April, N915AT's last flight
+left 901 minutes late, after two of the next day's flights. The tool showed the aircraft as parked and
+ranked a false cascade first that day. There are 13 such breaks in the month.
+
+**31. Times are checked against the file's elapsed minutes as well as its clock times.**
+Alternative: clock times only, which was the first version. That check cannot notice a wrong time zone,
+because the zone is used once in each direction and cancels out. The elapsed time between departure and
+arrival can. It agrees on all but 1 of 82,569 flights, where the file's own fields differ by a minute.
+
+**32. The model stays a least-squares regression.**
+Alternative: a median regression, which a few extreme delays cannot pull. In three checks within the
+training days its average error was 13.5, 12.2 and 11.0 minutes, against 18.8, 16.3 and 13.9 for this
+model and 14.1, 13.1 and 12.1 for the best simple guess. It would give a headline of about 4.8. The
+more familiar method was kept, with its weakness stated. The median version is listed as a next step.
+
+**33. The airport table shows the typical stop beside the average.**
+Alternative: averages only. LGA's average is -3.4, but its typical stop absorbed 4 minutes. A few delays
+of many hours explain the difference.
