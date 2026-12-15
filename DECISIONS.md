@@ -123,3 +123,24 @@ Alternative: one number from 0 to 23, which would assume delay rises by the same
 **23. The interval comes from resampling whole days.**
 Alternative: resample single turns. Turns on the same day share weather and congestion, so treating
 them as independent would make the interval too narrow. With 23 training days it is still approximate.
+
+## Web page
+
+**24. The timeline axis counts hours from the first departure.**
+Alternative: clock times. An aircraft crosses time zones, so one clock on the axis would disagree with
+the local times written beside each bar.
+
+**25. The page is plain HTML elements, with no chart library or build step.**
+Alternative: a chart library or SVG. The labels stay real text, it works on a phone, and there is
+nothing extra to install or explain. The same facts are also in a table.
+
+**26. No "grew" or "shrank" figure is shown across a chain break.**
+Alternative: show one anyway. We do not know what the aircraft did in between.
+
+**27. The page ignores any answer that is not from its newest request.**
+Alternative: cancel the older request. Without this, clicking quickly could show a slow earlier answer
+under a later heading. A counter is the simplest way to prevent it.
+
+**28. Hours with fewer than 500 departures get grey bars.**
+Alternative: hide them. The 01:00 hour has 5 cascades from 64 departures, which would otherwise look
+like the daily peak. The cutoff of 500 is a judgement.

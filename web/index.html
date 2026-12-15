@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Delay Cascade Tracker</title>
+  <link rel="icon" href="data:,"> <!-- an empty icon, so the browser does not request one -->
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header>
+    <h1>Delay Cascade Tracker</h1>
+    <p>
+      When an aircraft runs late, its next flights can leave late too. Pick a day to see where
+      Delta aircraft fell behind, and where each delay grew or shrank, stop by stop.
+    </p>
+    <p class="note">
+      Uses public US Department of Transportation data<span id="month"></span>: domestic flights
+      operated by Delta itself, not its regional partners. Not affiliated with Delta Air Lines.
+    </p>
+    <noscript><p class="error">This page needs JavaScript to load the data.</p></noscript>
+  </header>
+
+  <!-- app.js fills each section: "-status" holds loading and error messages, "-body" the content. -->
+  <main>
+    <div class="columns">
+      <section aria-labelledby="cascades-heading">
+        <h2 id="cascades-heading">Cascades by day</h2>
+        <p class="note">
+          A cascade is a flight that left or arrived late, then two or more flights in a row that
+          left late on the same aircraft. Late means <span id="threshold">15</span> minutes or more.
+          The flights after the first are its downstream legs.
+        </p>
+        <label for="date">Date</label>
+        <input type="date" id="date" disabled>
+        <p id="cascades-status" role="status"></p>
+        <div id="cascades-body"></div>
+      </section>
+
+      <section aria-labelledby="chain-heading">
+        <h2 id="chain-heading" aria-live="polite">One aircraft’s day</h2>
+        <p id="chain-status" role="status"></p>
+        <div id="chain-body"></div>
+      </section>
+    </div>
+
+    <section aria-labelledby="results-heading">
+      <h2 id="results-heading">What the whole month shows</h2>
+      <p id="results-status" role="status"></p>
+      <div id="results-body"></div>
+    </section>
+  </main>
+</body>
+</html>

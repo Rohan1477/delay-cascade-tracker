@@ -1,0 +1,194 @@
+/* Colours are named by what they mean. Dark mode changes the values and nothing else. */
+:root {
+  color-scheme: light dark;
+  --page: #ffffff;
+  --text: #191919;
+  --muted: #5c5c5c;
+  --line: #c2c2c2;
+  --grid: #e7e7e7;
+  --tint: #eef4fc;
+  --cascade: #257de0; /* legs in a cascade, and the selected row */
+  --other-leg: #767676;
+  --grew: #d9541e;
+  --shrank: #00997b;
+  --error: #b3261e;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #191919;
+    --text: #efefef;
+    --muted: #a8a8a8;
+    --line: #5a5a5a;
+    --grid: #303030;
+    --tint: #1f2b3a;
+    --cascade: #338ced;
+    --other-leg: #8c8c8c;
+    --grew: #e76624;
+    --shrank: #00a888;
+    --error: #ff9d94;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0 auto;
+  max-width: 84rem;
+  padding: 1rem;
+  background: var(--page);
+  color: var(--text);
+  font: 1rem/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+h1 { margin: 0; font-size: 1.6rem; }
+h2 { margin: 0 0 0.5rem; font-size: 1.25rem; }
+h3 { margin: 1.25rem 0 0.25rem; font-size: 1rem; }
+p { margin: 0 0 0.5rem; }
+ol, ul { margin: 0; padding: 0; list-style: none; }
+header { margin-bottom: 1.5rem; }
+header p, .model { max-width: 50rem; }
+main > section { margin-top: 2rem; border-top: 1px solid var(--line); padding-top: 1rem; }
+
+.note { color: var(--muted); font-size: 0.875rem; }
+.error { color: var(--error); font-weight: 600; }
+[inert] { opacity: 0.45; } /* old content while new data loads */
+:focus-visible { outline: 3px solid var(--cascade); outline-offset: 2px; }
+
+/* One column on a phone, two when there is room. minmax(0, ...) lets a column shrink below
+   the width of its content, so wide tables scroll in their own box and not the page. */
+.columns { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.5rem 2rem; }
+@media (min-width: 60rem) {
+  .columns { grid-template-columns: 21rem minmax(0, 1fr); }
+  .columns.even { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+/* --- Date and cascade list --- */
+
+label { font-weight: 600; margin-right: 0.5rem; }
+input { font: inherit; padding: 0.35rem 0.5rem; margin-bottom: 0.75rem; }
+
+.cascade {
+  display: block;
+  width: 100%;
+  margin-bottom: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--line);
+  border-left-width: 6px;
+  border-radius: 4px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.cascade > span { display: block; }
+.cascade > .cascade-title { display: flex; justify-content: space-between; }
+.cascade:hover { background: var(--tint); }
+.cascade[aria-current="true"] { border-color: var(--cascade); background: var(--tint); }
+.cascade[aria-current="true"] .cascade-title :first-child::before { content: "▶ "; }
+
+/* On one column, the list scrolls in its own box so that the timeline is not far below it. */
+@media (max-width: 59.99rem) {
+  .cascade-list { max-height: 19rem; overflow-y: auto; padding: 4px; border: 1px solid var(--line); }
+}
+
+/* --- Timeline --- */
+
+.legend { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; font-size: 0.875rem; }
+.key {
+  display: inline-block;
+  width: 1.75rem;
+  margin-right: 0.4rem;
+  vertical-align: middle;
+  forced-color-adjust: none;
+}
+
+/* Every row has the same two columns, text then plot, so all the plots share one time axis. */
+.row { display: grid; grid-template-columns: 18rem minmax(0, 1fr); border-left: 5px solid transparent; }
+.row > :first-child { padding: 0.35rem 0.75rem; }
+.row p, .row h3 { margin: 0; }
+.row strong { white-space: nowrap; }
+.in-cascade { border-left-color: var(--cascade); }
+
+.axis { position: sticky; top: 0; z-index: 1; background: var(--page); border-bottom: 1px solid var(--line); }
+.tick { position: absolute; bottom: 0; padding-left: 3px; font-size: 0.8rem; color: var(--muted); white-space: nowrap; }
+
+.plot {
+  position: relative;
+  min-height: 2.5rem;
+  /* A vertical line at every tick. --tick is set in app.js. */
+  background: repeating-linear-gradient(to right, var(--grid) 0 1px, transparent 1px var(--tick));
+  forced-color-adjust: none; /* keep the bars visible in high-contrast mode */
+}
+
+.bar { position: absolute; min-width: 2px; }
+.leg .bar.scheduled { top: calc(50% - 1rem); }
+.leg .bar.actual { top: calc(50% + 0.1rem); }
+.scheduled { height: 0.7rem; border: 2px solid var(--muted); background: var(--page); }
+.actual { height: 0.9rem; background: var(--other-leg); }
+.in-cascade .actual, .cascade-key { background: var(--cascade); }
+.ground { height: 2px; background: var(--muted); }
+.stop .ground { top: 0.5rem; }
+
+.tag {
+  margin-left: 0.25rem;
+  padding: 0 0.4rem;
+  border: 1px solid var(--cascade);
+  border-radius: 3px;
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+/* Centred under the ground line, but never past either edge of the plot. */
+.badge {
+  position: absolute;
+  top: 0.75rem;
+  left: clamp(0rem, var(--middle) - 6rem, 100% - 12rem);
+  width: 12rem;
+  text-align: center;
+  font-weight: 600;
+}
+.symbol.grew { color: var(--grew); }
+.symbol.shrank { color: var(--shrank); }
+
+.break, .swap { padding: 0.5rem 0.75rem; font-size: 0.9rem; }
+.break { margin: 0.75rem 0; border: 2px dashed var(--muted); }
+.row > .swap { grid-column: 1 / -1; padding-top: 0; }
+
+/* On a phone the text sits above the plot, which then gets the full width. */
+@media (max-width: 45rem) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .row > :first-child { padding: 0.35rem 0.5rem 0.25rem; }
+}
+
+/* --- Tables and results --- */
+
+details { margin-top: 1rem; }
+summary { cursor: pointer; }
+.headline { font-size: 1.2rem; }
+
+.scroll { overflow-x: auto; margin: 0.5rem 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; color: var(--muted); padding-bottom: 0.25rem; }
+th, td { padding: 0.3rem 0.75rem 0.3rem 0; border-bottom: 1px solid var(--grid); text-align: left; vertical-align: top; }
+.wide table { min-width: 85rem; }
+.wide tbody th { white-space: nowrap; }
+
+/* A value and its bar, side by side. The text has a fixed width so that the bars line up. */
+.value { display: flex; align-items: center; }
+.value > span { flex: none; width: 4.5rem; white-space: nowrap; }
+.value > span:has(.change) { width: 8.5rem; }
+.track { position: relative; flex: auto; height: 0.6rem; }
+.fill { position: absolute; height: 100%; background: var(--cascade); forced-color-adjust: none; }
+.fill.grew { background: var(--grew); }
+.fill.shrank { background: var(--shrank); }
+.fill.few { background: var(--other-leg); }
+
+@media (min-width: 60rem) {
+  .columns.even td:last-child { width: 45%; }
+}
+@media (max-width: 45rem) {
+  th, td { padding-right: 0.4rem; }
+  .value { display: block; } /* the bar goes under the text */
+}

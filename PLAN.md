@@ -92,9 +92,9 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: endpoint tests pass against the fixture database.
 
 **8. Web page**
-- [ ] Date picker, ranked cascade list, and a timeline of scheduled against actual times with the delay at each stop
-- [ ] Short summary with the headline result; readable states for loading, errors and no results
-- [ ] Open on a date with a strong example, so the demo works without any clicks
+- [x] Date picker, ranked cascade list, and a timeline of scheduled against actual times with the delay at each stop
+- [x] Short summary with the headline result; readable states for loading, errors and no results
+- [x] Open on a date with a strong example, so the demo works without any clicks
 - Done when: it works in a real browser at desktop and phone widths with no console errors.
 
 **9. Join it up on real data**
