@@ -1,12 +1,12 @@
 from pipeline.cascades import find_cascades
 
 
-def day(*delays, chains=None):
+def day(*delays, chains=None, swap_before=None):
     """One aircraft's day from (dep_delay, arr_delay) pairs, all in chain 1 unless told otherwise."""
     chains = chains or [1] * len(delays)
     return [
         {"flight_id": number, "chain_id": chain, "flight_date": "2026-09-03", "tail": "N1",
-         "dep_delay": dep, "arr_delay": arr}
+         "dep_delay": dep, "arr_delay": arr, "possible_swap": number == swap_before}
         for number, ((dep, arr), chain) in enumerate(zip(delays, chains), start=1)
     ]
 
@@ -42,6 +42,17 @@ def test_chain_break_stops_the_run():
     late = (30, 30)
     assert found(day(late, late, late, late, chains=[1, 1, 2, 2])) == []
     assert found(day(late, late, late, late, chains=[1, 1, 1, 2])) == [(1, 3, 2, 60)]
+
+
+def test_possible_swap_stops_the_run():
+    late = (30, 30)
+    assert found(day(late, late, late, swap_before=3)) == []
+    assert found(day(late, late, late, late, swap_before=4)) == [(1, 3, 2, 60)]
+
+
+def test_leg_after_a_possible_swap_can_be_a_root():
+    late = (30, 30)
+    assert found(day(late, late, late, late, swap_before=2)) == [(2, 4, 2, 60)]
 
 
 def test_two_separate_cascades_in_one_day():

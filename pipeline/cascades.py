@@ -23,7 +23,8 @@ def cascades_in_chain(legs: list[dict]) -> list[dict]:
             start += 1
             continue
         end = start + 1
-        while end < len(legs) and departed_late(legs[end]):
+        # A delay after a probable aircraft swap was not passed on by this aircraft.
+        while end < len(legs) and departed_late(legs[end]) and not legs[end]["possible_swap"]:
             end += 1
         downstream = legs[start + 1:end]
         if len(downstream) >= config.MIN_DOWNSTREAM_LEGS:

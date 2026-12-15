@@ -31,7 +31,8 @@ A long gap is the only sign of it. The cost is that some aircraft really do sit 
 **5. Pairs with under 20 minutes of scheduled ground time are flagged, not dropped.**
 Alternative: treat them as normal. Too little or negative ground time means the two legs were
 probably not planned for the same aircraft. They did happen, so they stay in the timeline, but they
-say nothing about planned ground time, so absorption and the model leave them out.
+say nothing about planned ground time, so absorption and the model leave them out. Decision 29 covers
+cascades.
 
 ## Cascades
 
@@ -103,8 +104,8 @@ the pipeline.
 **19. The 240-minute ground limit stays, but it is a cautious cutoff, not a natural gap.**
 Alternative: 300 or 360 minutes. Same-airport gaps thin out smoothly past 240 and only rise again
 beyond about 380, where hidden international trips probably sit. So some of the 373 gaps of 240 to
-300 minutes are probably real waits that get cut. The limit changes little: 1,335 cascades at 240,
-1,344 at 300, 1,351 at 360.
+300 minutes are probably real waits that get cut. The limit changes little: 1,276 cascades at 240,
+1,286 at 300, 1,293 at 360.
 
 **20. The model covers scheduled ground time of 40 to 90 minutes only.**
 Alternative: every turn, which gives 5.93 minutes per extra 10. That number mixes two situations. An
@@ -134,8 +135,9 @@ the local times written beside each bar.
 Alternative: a chart library or SVG. The labels stay real text, it works on a phone, and there is
 nothing extra to install or explain. The same facts are also in a table.
 
-**26. No "grew" or "shrank" figure is shown across a chain break.**
-Alternative: show one anyway. We do not know what the aircraft did in between.
+**26. No "grew" or "shrank" figure is shown across a chain break or a probable swap.**
+Alternative: show one anyway. Across a break we do not know what the aircraft did in between, and at a
+swap the two delays are probably unrelated.
 
 **27. The page ignores any answer that is not from its newest request.**
 Alternative: cancel the older request. Without this, clicking quickly could show a slow earlier answer
@@ -144,3 +146,9 @@ under a later heading. A counter is the simplest way to prevent it.
 **28. Hours with fewer than 500 departures get grey bars.**
 Alternative: hide them. The 01:00 hour has 5 cascades from 64 departures, which would otherwise look
 like the daily peak. The cutoff of 500 is a judgement.
+
+**29. A cascade ends at a probable aircraft swap.**
+Alternative: keep following the same tail number, which was the first rule used. On 11 April the top
+cascade was then 1,415 minutes, of which 1,038 came from a flight due out 817 minutes before the
+aircraft was due in. That delay was not passed on by this aircraft. The change cut the count from 1,335
+to 1,276 and changed the top cascade on 13 of 30 days. The flight after a swap can start a new cascade.

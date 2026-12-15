@@ -22,8 +22,11 @@ def build_chains(flights: list[dict]) -> tuple[list[dict], list[dict]]:
         flight["day_seq"] = 1 if first_of_day else previous["day_seq"] + 1
         flight["chain_id"] = chain_id
         flight["break_before"] = reason
+        flight["possible_swap"] = False  # used to find cascades; not stored in the database
         if not first_of_day and not reason:
-            turns.append(make_turn(previous, flight))
+            turn = make_turn(previous, flight)
+            turns.append(turn)
+            flight["possible_swap"] = turn["excluded_reason"] == "short_ground"
         previous = flight
     return flights, turns
 

@@ -19,7 +19,7 @@ The model was also narrowed to 40 to 90 minutes of ground time, because step 6 s
 | Topic | Decision |
 |---|---|
 | Data | April 2024. Use a local zip if present, otherwise try BTS, then the Internet Archive copy. |
-| Cascade | Late legs must be back to back. The cascade ends at the first leg that departs less than 15 min late. |
+| Cascade | Late legs must be back to back. The cascade ends at the first leg that departs less than 15 min late, or at a probable aircraft swap (decision 29, added in step 9). |
 | Root | The first leg that departs *or* arrives at least 15 min late. |
 | AWS | Lambda with a function URL, shipped as one zip with a read-only SQLite file. |
 
@@ -98,8 +98,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: it works in a real browser at desktop and phone widths with no console errors.
 
 **9. Join it up on real data**
-- [ ] Run `python -m pipeline` end to end, then use the page with the real database
-- [ ] Trace three cascades by hand back to rows in the raw CSV
+- [x] Run `python -m pipeline` end to end, then use the page with the real database
+- [x] Trace three cascades by hand back to rows in the raw CSV
 - Done when: all three match and the full test suite passes.
 
 **10. AWS instructions (nothing is created)**
@@ -108,8 +108,8 @@ A step is done when its tests pass. I commit after each one and log non-obvious 
 - Done when: the zip answers all four endpoints in AWS's Lambda image, run locally in Docker.
 
 **11. README**
-- [ ] Cover the plan, what was built, results, limitations, next steps, and that it was built with Claude Code
-- [ ] Include every limitation in the spec, plus domestic-only coverage, a single month of data that is not recent, and that a run of late legs does not prove one caused the next
+- [x] Cover the plan, what was built, results, limitations, next steps, and that it was built with Claude Code
+- [x] Include every limitation in the spec, plus domestic-only coverage, a single month of data that is not recent, and that a run of late legs does not prove one caused the next
 - Done when: every number in it matches the database.
 
 **12. Independent review**

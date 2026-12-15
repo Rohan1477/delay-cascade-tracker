@@ -318,6 +318,7 @@ function timeBar(kind, from, to, scale) {
 // absorbed_min is the arrival delay minus the next departure delay, so growth is its negative.
 function stopChange(leg) {
   const turn = leg.turn_before;
+  if (isPossibleSwap(leg)) return ["Not compared"]; // the two delays are probably unrelated
   if (turn.incoming_arr_delay <= 0 && leg.dep_delay <= 0) return ["No delay here"];
   return changeLabel(-turn.absorbed_min);
 }
@@ -361,7 +362,7 @@ function swapNote(leg) {
     ? `This flight was due out ${-ground} min before the previous one was due in.`
     : `Only ${ground} min on the ground was scheduled.`;
   return `Possible aircraft swap. ${schedule} These two flights were probably not planned for ` +
-    "the same aircraft, so this stop is left out of the monthly results below.";
+    "the same aircraft, so a cascade is not followed across this stop.";
 }
 
 // The same facts as the timeline, plus the scheduled times and the reported causes.
